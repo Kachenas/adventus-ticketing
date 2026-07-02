@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script>
+      window["__codeletBootstrap__"] = JSON.parse(
+        '{"A":"A","B":"20260701-23-dcbed8c"}',
+      );
+    </script>
+    <script
+      src="/_sdk/f432b76fb310b513.telemetry_sdk.js"
+      integrity="sha512-9FJQ55EKmmqhyyik8BhrMVfm0+iYYfb8uOlRsjtkxJMEI97qOVEI4PnHohDjQAtvAep0IOEpdQ64eki0sz62ug=="
+    ></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Support Desk</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "DM Sans", sans-serif;
+      }
+      .nav-item {
+        transition: all 0.2s;
+      }
+      .nav-item:hover,
+      .nav-item.active {
+        background: rgba(59, 130, 246, 0.1);
+        color: #2563eb;
+      }
+      .badge {
+        padding: 2px 10px;
+        border-radius: 9999px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .bar {
+        border-radius: 4px 4px 0 0;
+        transition: height 0.3s;
+      }
+    </style>
+    <script
+      src="/_sdk/0179d719c431a79e.data_sdk.js"
+      type="text/javascript"
+      integrity="sha512-OsRvJkI5GkC3MJQcgotQYotpzrMSX415GiKKgvYdxQEEkzD/fdchShO2FMSy0PJr/tiINMXOk5Vl2zAgg6bUiA=="
+    ></script>
+    <script
+      src="/_sdk/0b3af1c300e720aa.resizing_sdk.js"
+      type="text/javascript"
+      integrity="sha512-nX1P6oXZmEY5wCI2lUVg3BwKu1cr0yi+ZpXgZ0Yn90vkSwvpmyzBMvOyD6VLJUtBwFI2dSrw1b6OvORxSggw3w=="
+    ></script>
+  </head>
+  <body data-template-id="__page-root" class="min-h-screen flex">
+    <!-- Sidebar -->
+    <aside
+      class="w-16 lg:w-56 bg-white border-r border-gray-200 flex flex-col items-center lg:items-stretch py-6 px-2 lg:px-4 shrink-0"
+      style="min-height: calc(100 * min(var(--vh, 1vh), 1vh))"
+    >
+      <div class="flex items-center gap-2 mb-8 px-2">
+        <div
+          class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center"
+        >
+          <i data-lucide="headphones" class="w-4 h-4 text-white"></i>
+        </div>
+        <span
+          data-template-id="brand-name"
+          class="canva-text hidden lg:block font-bold text-gray-900"
+        ></span>
+      </div>
+      <nav class="flex-1 space-y-1">
+        <button
+          onclick="showView('dashboard')"
+          class="nav-item active w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-600"
+          id="nav-dashboard"
+        >
+          <i data-lucide="layout-dashboard" class="w-5 h-5"></i
+          ><span class="hidden lg:inline">Dashboard</span>
+        </button>
+        <button
+          onclick="showView('tickets')"
+          class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-600"
+          id="nav-tickets"
+        >
+          <i data-lucide="ticket" class="w-5 h-5"></i
+          ><span class="hidden lg:inline">Tickets</span>
+        </button>
+        <button
+          onclick="showView('detail')"
+          class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-600"
+          id="nav-detail"
+        >
+          <i data-lucide="message-square" class="w-5 h-5"></i
+          ><span class="hidden lg:inline">Detail View</span>
+        </button>
+        <button
+          onclick="showView('login')"
+          class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-600"
+          id="nav-login"
+        >
+          <i data-lucide="settings" class="w-5 h-5"></i
+          ><span class="hidden lg:inline">Login</span>
+        </button>
+      </nav>
+    </aside>
+    <!-- Main Content -->
+    <div
+      class="flex-1 overflow-y-auto"
+      style="max-height: calc(100 * min(var(--vh, 1vh), 1vh))"
+    >
+      <!-- DASHBOARD VIEW -->
+      <section id="view-dashboard" class="p-6 lg:p-8">
+        <h1
+          data-template-id="dashboard-title"
+          class="canva-text text-2xl font-bold text-gray-900 mb-6"
+        ></h1>
+        <!-- KPI Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+          <div
+            data-template-id="kpi-open"
+            class="canva-card bg-white rounded-xl shadow-sm p-5 border border-gray-100"
+          >
+            <p class="text-sm text-gray-500 mb-1">Open Tickets</p>
+            <p class="text-3xl font-bold text-blue-600">42</p>
+          </div>
+          <div
+            data-template-id="kpi-progress"
+            class="canva-card bg-white rounded-xl shadow-sm p-5 border border-gray-100"
+          >
+            <p class="text-sm text-gray-500 mb-1">In Progress</p>
+            <p class="text-3xl font-bold text-amber-500">18</p>
+          </div>
+          <div
+            data-template-id="kpi-resolved"
+            class="canva-card bg-white rounded-xl shadow-sm p-5 border border-gray-100"
+          >
+            <p class="text-sm text-gray-500 mb-1">Resolved</p>
+            <p class="text-3xl font-bold text-emerald-500">156</p>
+          </div>
+        </div>
+        <!-- Chart + Urgent -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div
+            data-template-id="chart-card"
+            class="canva-card bg-white rounded-xl shadow-sm p-5 border border-gray-100"
+          >
+            <h3
+              data-template-id="chart-title"
+              class="canva-text font-semibold text-gray-800 mb-4"
+            ></h3>
+            <div class="flex items-end gap-3 h-40">
+              <div class="flex-1 flex flex-col items-center">
+                <div class="bar w-full bg-blue-500" style="height: 60%"></div>
+                <span class="text-xs text-gray-400 mt-1">Mon</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center">
+                <div class="bar w-full bg-blue-500" style="height: 80%"></div>
+                <span class="text-xs text-gray-400 mt-1">Tue</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center">
+                <div class="bar w-full bg-blue-500" style="height: 45%"></div>
+                <span class="text-xs text-gray-400 mt-1">Wed</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center">
+                <div class="bar w-full bg-blue-500" style="height: 90%"></div>
+                <span class="text-xs text-gray-400 mt-1">Thu</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center">
+                <div class="bar w-full bg-blue-500" style="height: 70%"></div>
+                <span class="text-xs text-gray-400 mt-1">Fri</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center">
+                <div class="bar w-full bg-blue-400" style="height: 30%"></div>
+                <span class="text-xs text-gray-400 mt-1">Sat</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center">
+                <div class="bar w-full bg-blue-400" style="height: 20%"></div>
+                <span class="text-xs text-gray-400 mt-1">Sun</span>
+              </div>
+            </div>
+          </div>
+          <div
+            data-template-id="urgent-card"
+            class="canva-card bg-white rounded-xl shadow-sm p-5 border border-gray-100"
+          >
+            <h3
+              data-template-id="urgent-title"
+              class="canva-text font-semibold text-gray-800 mb-4"
+            ></h3>
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-sm text-gray-700"
+                  >Server outage affecting prod</span
+                ><span class="badge bg-red-100 text-red-700">Critical</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-sm text-gray-700"
+                  >Payment gateway timeout</span
+                ><span class="badge bg-red-100 text-red-700">Critical</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-sm text-gray-700">SSO login failures</span
+                ><span class="badge bg-orange-100 text-orange-700">High</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-sm text-gray-700">Email delivery delays</span
+                ><span class="badge bg-orange-100 text-orange-700">High</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-sm text-gray-700">Dashboard loading slow</span
+                ><span class="badge bg-orange-100 text-orange-700">High</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- TICKET LIST VIEW -->
+      <section id="view-tickets" class="p-6 lg:p-8 hidden">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <h1
+            data-template-id="tickets-title"
+            class="canva-text text-2xl font-bold text-gray-900"
+          ></h1>
+          <button
+            data-template-id="create-ticket-btn"
+            class="canva-button px-5 py-2.5 rounded-lg font-semibold text-sm shadow-sm"
+          ></button>
+        </div>
+        <!-- Filters -->
+        <div class="flex flex-wrap gap-3 mb-4">
+          <input
+            type="text"
+            placeholder="Search tickets..."
+            class="border border-gray-200 rounded-lg px-4 py-2 text-sm flex-1 min-w-[200px] focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <select
+            class="border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-600"
+          >
+            <option>All Priorities</option>
+            <option>Critical</option>
+            <option>High</option>
+            <option>Medium</option>
+            <option>Low</option>
+          </select>
+          <select
+            class="border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-600"
+          >
+            <option>All Statuses</option>
+            <option>New</option>
+            <option>In-Progress</option>
+            <option>On-Hold</option>
+            <option>Closed</option>
+          </select>
+        </div>
+        <!-- Table -->
+        <div
+          class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-x-auto"
+        >
+          <table class="w-full text-sm">
+            <thead class="bg-gray-50 text-gray-500 text-left">
+              <tr>
+                <th class="px-4 py-3 font-medium">ID</th>
+                <th class="px-4 py-3 font-medium">Requester</th>
+                <th class="px-4 py-3 font-medium">Subject</th>
+                <th class="px-4 py-3 font-medium">Priority</th>
+                <th class="px-4 py-3 font-medium">Status</th>
+                <th class="px-4 py-3 font-medium">Agent</th>
+                <th class="px-4 py-3 font-medium">Created</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              <tr
+                class="hover:bg-gray-50 cursor-pointer"
+                onclick="showView('detail')"
+              >
+                <td class="px-4 py-3 font-medium text-blue-600">#1024</td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    <div
+                      class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-xs font-bold text-blue-600"
+                    >
+                      JD
+                    </div>
+                    John Doe
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-gray-700">
+                  Server outage affecting prod
+                </td>
+                <td class="px-4 py-3">
+                  <span class="badge bg-red-100 text-red-700">Critical</span>
+                </td>
+                <td class="px-4 py-3">
+                  <span class="badge bg-blue-100 text-blue-700">New</span>
+                </td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    <div
+                      class="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center text-xs font-bold text-emerald-600"
+                    >
+                      AM
+                    </div>
+                    A. Martinez
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-gray-500">Jul 1, 2026</td>
+              </tr>
+              <tr
+                class="hover:bg-gray-50 cursor-pointer"
+                onclick="showView('detail')"
+              >
+                <td class="px-4 py-3 font-medium text-blue-600">#1023</td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    <div
+                      class="w-6 h-6 rounded-full bg-purple-100 flex items-center justify-center text-xs font-bold text-purple-600"
+                    >
+                      SM
+                    </div>
+                    Sarah Miller
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-gray-700">Payment gateway timeout</td>
+                <td class="px-4 py-3">
+                  <span class="badge bg-red-100 text-red-700">Critical</span>
+                </td>
+                <td class="px-4 py-3">
+                  <span class="badge bg-amber-100 text-amber-700"
+                    >In-Progress</span
+                  >
+                </td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    <div
+                      class="w-6 h-6 rounded-full bg-pink-100 flex items-center justify-center text-xs font-bold text-pink-600"
+                    >
+                      KL
+                    </div>
+                    K. Lee
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-gray-500">Jun 30, 2026</td>
+              </tr>
+              <tr
+                class="hover:bg-gray-50 cursor-pointer"
+                onclick="showView('detail')"
+              >
+                <td class="px-4 py-3 font-medium text-blue-600">#1022</td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    <div
+                      class="w-6 h-6 rounded-full bg-amber-100 flex items-center justify-center text-xs font-bold text-amber-600"
+                    >
+                      RP
+                    </div>
+                    R. Patel
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-gray-700">SSO login failures</td>
+                <td class="px-4 py-3">
+                  <span class="badge bg-orange-100 text-orange-700">High</span>
+                </td>
+                <td class="px-4 py-3">
+                  <span class="badge bg-blue-100 text-blue-700">New</span>
+                </td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    <div
+                      class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-xs font-bold text-blue-600"
+                    >
+                      AM
+                    </div>
+                    A. Martinez
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-gray-500">Jun 30, 2026</td>
+              </tr>
+              <tr class="hover:bg-gray-50 cursor-pointer">
+                <td class="px-4 py-3 font-medium text-blue-600">#1021</td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    <div
+                      class="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center text-xs font-bold text-green-600"
+                    >
+                      LW
+                    </div>
+                    L. Wang
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-gray-700">Email delivery delays</td>
+                <td class="px-4 py-3">
+                  <span class="badge bg-yellow-100 text-yellow-700"
+                    >Medium</span
+                  >
+                </td>
+                <td class="px-4 py-3">
+                  <span class="badge bg-gray-100 text-gray-600">On-Hold</span>
+                </td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    <div
+                      class="w-6 h-6 rounded-full bg-orange-100 flex items-center justify-center text-xs font-bold text-orange-600"
+                    >
+                      TN
+                    </div>
+                    T. Nguyen
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-gray-500">Jun 29, 2026</td>
+              </tr>
+              <tr class="hover:bg-gray-50 cursor-pointer">
+                <td class="px-4 py-3 font-medium text-blue-600">#1020</td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    <div
+                      class="w-6 h-6 rounded-full bg-red-100 flex items-center justify-center text-xs font-bold text-red-600"
+                    >
+                      CB
+                    </div>
+                    C. Brown
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-gray-700">Dashboard loading slow</td>
+                <td class="px-4 py-3">
+                  <span class="badge bg-green-100 text-green-700">Low</span>
+                </td>
+                <td class="px-4 py-3">
+                  <span class="badge bg-emerald-100 text-emerald-700"
+                    >Closed</span
+                  >
+                </td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    <div
+                      class="w-6 h-6 rounded-full bg-pink-100 flex items-center justify-center text-xs font-bold text-pink-600"
+                    >
+                      KL
+                    </div>
+                    K. Lee
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-gray-500">Jun 28, 2026</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <!-- TICKET DETAIL VIEW -->
+      <section id="view-detail" class="p-6 lg:p-8 hidden">
+        <button
+          onclick="showView('tickets')"
+          class="flex items-center gap-1 text-sm text-gray-500 hover:text-blue-600 mb-4"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Tickets
+        </button>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Conversation -->
+          <div
+            class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100 p-6"
+          >
+            <h2
+              data-template-id="detail-subject"
+              class="canva-text text-lg font-bold text-gray-900 mb-5"
+            ></h2>
+            <div class="space-y-5">
+              <div class="flex gap-3">
+                <div
+                  class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-xs font-bold text-blue-600 shrink-0"
+                >
+                  JD
+                </div>
+                <div class="flex-1">
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="font-semibold text-sm text-gray-800"
+                      >John Doe</span
+                    ><span class="text-xs text-gray-400"
+                      >Jul 1, 2026 09:14</span
+                    >
+                  </div>
+                  <div class="bg-gray-50 rounded-lg p-3 text-sm text-gray-700">
+                    Our production servers went down at approximately 09:00 AM.
+                    Multiple services are affected and customers are reporting
+                    errors. This is impacting revenue — please prioritize.
+                  </div>
+                </div>
+              </div>
+              <div class="flex gap-3">
+                <div
+                  class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-xs font-bold text-emerald-600 shrink-0"
+                >
+                  AM
+                </div>
+                <div class="flex-1">
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="font-semibold text-sm text-gray-800"
+                      >A. Martinez</span
+                    ><span class="text-xs text-gray-400"
+                      >Jul 1, 2026 09:22</span
+                    >
+                  </div>
+                  <div class="bg-blue-50 rounded-lg p-3 text-sm text-gray-700">
+                    Hi John, I'm looking into this right now. Our monitoring
+                    shows a spike in CPU usage. I've escalated to the
+                    infrastructure team and will keep you updated.
+                  </div>
+                </div>
+              </div>
+              <div class="flex gap-3">
+                <div
+                  class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-xs font-bold text-blue-600 shrink-0"
+                >
+                  JD
+                </div>
+                <div class="flex-1">
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="font-semibold text-sm text-gray-800"
+                      >John Doe</span
+                    ><span class="text-xs text-gray-400"
+                      >Jul 1, 2026 09:35</span
+                    >
+                  </div>
+                  <div class="bg-gray-50 rounded-lg p-3 text-sm text-gray-700">
+                    Thank you for the quick response. Our customers in APAC are
+                    the most affected. Please let me know the ETA for
+                    resolution.
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Reply box -->
+            <div class="mt-6 border-t border-gray-100 pt-4">
+              <textarea
+                placeholder="Write a reply..."
+                class="w-full border border-gray-200 rounded-lg p-3 text-sm resize-none h-20 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              ></textarea>
+              <button
+                data-template-id="reply-btn"
+                class="canva-button mt-2 px-4 py-2 rounded-lg text-sm font-semibold"
+              ></button>
+            </div>
+          </div>
+          <!-- Metadata sidebar -->
+          <div
+            data-template-id="meta-card"
+            class="canva-card bg-white rounded-xl shadow-sm border border-gray-100 p-5 h-fit"
+          >
+            <h3 class="font-semibold text-gray-800 mb-4 text-sm">
+              Ticket Details
+            </h3>
+            <div class="space-y-4 text-sm">
+              <div>
+                <span class="text-gray-400 block mb-1">Ticket ID</span
+                ><span class="font-medium text-gray-800">#1024</span>
+              </div>
+              <div>
+                <span class="text-gray-400 block mb-1">Priority</span
+                ><span class="badge bg-red-100 text-red-700">Critical</span>
+              </div>
+              <div>
+                <span class="text-gray-400 block mb-1">Status</span>
+                <select
+                  class="border border-gray-200 rounded-lg px-2 py-1 text-sm w-full"
+                >
+                  <option selected>New</option>
+                  <option>In-Progress</option>
+                  <option>On-Hold</option>
+                  <option>Closed</option>
+                </select>
+              </div>
+              <div>
+                <span class="text-gray-400 block mb-1">Assigned To</span>
+                <div class="flex items-center gap-2">
+                  <div
+                    class="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center text-xs font-bold text-emerald-600"
+                  >
+                    AM
+                  </div>
+                  <span class="font-medium text-gray-800">A. Martinez</span>
+                </div>
+              </div>
+              <div>
+                <span class="text-gray-400 block mb-1">Category</span
+                ><span class="font-medium text-gray-800">Infrastructure</span>
+              </div>
+              <div>
+                <span class="text-gray-400 block mb-1">Created</span
+                ><span class="font-medium text-gray-800">Jul 1, 2026</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- LOGIN VIEW -->
+      <section
+        id="view-login"
+        class="hidden flex items-center justify-center"
+        style="min-height: calc(100 * min(var(--vh, 1vh), 1vh))"
+      >
+        <div
+          data-template-id="login-card"
+          class="canva-card bg-white rounded-2xl shadow-lg p-8 w-full max-w-sm border border-gray-100"
+        >
+          <div class="flex justify-center mb-6">
+            <div
+              class="w-12 h-12 rounded-xl bg-blue-600 flex items-center justify-center"
+            >
+              <i data-lucide="headphones" class="w-6 h-6 text-white"></i>
+            </div>
+          </div>
+          <h2
+            data-template-id="login-title"
+            class="canva-text text-xl font-bold text-center text-gray-900 mb-1"
+          ></h2>
+          <p
+            data-template-id="login-subtitle"
+            class="canva-text text-sm text-center text-gray-500 mb-6"
+          ></p>
+          <form onsubmit="event.preventDefault()">
+            <label
+              for="email-input"
+              class="text-sm font-medium text-gray-700 block mb-1"
+              >Email</label
+            >
+            <input
+              id="email-input"
+              type="email"
+              placeholder="you@company.com"
+              class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            <label
+              for="pw-input"
+              class="text-sm font-medium text-gray-700 block mb-1"
+              >Password</label
+            >
+            <input
+              id="pw-input"
+              type="password"
+              placeholder="••••••••"
+              class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm mb-6 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            <button
+              data-template-id="login-btn"
+              class="canva-button w-full py-2.5 rounded-lg font-semibold text-sm"
+            ></button>
+          </form>
+        </div>
+      </section>
+    </div>
+    <script
+      src="/_sdk/6740099151a06780.editing_sdk.js"
+      integrity="sha512-eSc5OWFJjK6fUpxViOKXm5ekJ3Gp5icgygsjPVz9Xzudb9TkX/uNdpqNHc63uN0PdxYE9+g8pZAHIib0FgE0Cw=="
+    ></script>
+    <script>
+      lucide.createIcons();
+
+      function showView(name) {
+        ["dashboard", "tickets", "detail", "login"].forEach((v) => {
+          document
+            .getElementById("view-" + v)
+            .classList.toggle("hidden", v !== name);
+          const nav = document.getElementById("nav-" + v);
+          if (nav) nav.classList.toggle("active", v === name);
+        });
+      }
+    </script>
+    <script>
+      (function () {
+        function c() {
+          var b = a.contentDocument || a.contentWindow.document;
+          if (b) {
+            var d = b.createElement("script");
+            d.innerHTML =
+              "window.__CF$cv$params={r:'a149e4796574bc34',t:'MTc4Mjk1NTkwMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";
+            b.getElementsByTagName("head")[0].appendChild(d);
+          }
+        }
+        if (document.body) {
+          var a = document.createElement("iframe");
+          a.height = 1;
+          a.width = 1;
+          a.style.position = "absolute";
+          a.style.top = 0;
+          a.style.left = 0;
+          a.style.border = "none";
+          a.style.visibility = "hidden";
+          document.body.appendChild(a);
+          if ("loading" !== document.readyState) c();
+          else if (window.addEventListener)
+            document.addEventListener("DOMContentLoaded", c);
+          else {
+            var e = document.onreadystatechange || function () {};
+            document.onreadystatechange = function (b) {
+              e(b);
+              "loading" !== document.readyState &&
+                ((document.onreadystatechange = e), c());
+            };
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>
