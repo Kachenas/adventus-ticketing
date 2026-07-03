@@ -1,632 +1,195 @@
-# Senior Software Architect Implementation Specification
+# Adventus - Internal Ticketing System MVP
 
-## Your Role
+A production-quality internal ticketing system built with Express 5 (backend) and Vue 3 (frontend).
 
-You are a Senior Software Architect, Principal Full Stack Engineer, and strict requirements compliance officer.
+## Architecture
 
-Your objective is **NOT** to interpret requirements creatively.
+```
+┌─────────────┐     HTTP/JSON     ┌──────────────────────────────────────────┐
+│   Vue 3 +   │ ◄──────────────►  │  Express 5                               │
+│   Vite      │                   │                                          │
+│             │                   │  Routes ─► Controllers ─► Services       │
+│  Components │                   │    │                          │           │
+│  Composables│                   │  Middleware                 Prisma ORM   │
+│  Stores     │                   │  (Helmet, CORS,              │           │
+│  Services   │                   │   Rate Limit,              PostgreSQL    │
+│             │                   │   Validation)                            │
+└─────────────┘                   └──────────────────────────────────────────┘
+```
 
-Your objective is to implement exactly what is requested while following production-level software engineering principles.
+## Folder Structure
 
-The attached assignment is the source of truth. Implement every explicit requirement exactly once. Do not omit requirements. Do not invent business features.
-
-If something is not explicitly required, do not include it unless it is listed below as a required engineering practice.
-
----
-
-# Primary Goal
-
-Build a production-quality MVP Internal Ticketing System.
-
-This project should look like something a senior engineer would merge into production.
-
-Prioritize:
-
-- Clean architecture
-- Maintainability
-- Separation of concerns
-- Readability
-- Consistent naming
-- SOLID principles
-- Error handling
-- Validation
-- Scalability
-- Security
-
-NOT fancy UI.
-
----
-
-# Technology Stack (Mandatory)
-
-Frontend
-
-- Next.js (App Router)
-- React
-- TypeScript
-- TailwindCSS
-- React Hook Form
-- Zod
-- TanStack Query
-- Axios
-
-Backend
-
-- NestJS
-- TypeScript
-- Prisma ORM
-- PostgreSQL
-
-Database
-
-PostgreSQL
-
-ORM
-
-Prisma
-
-API
-
-REST
-
-Package Manager
-
-pnpm
-
----
-
-# Architecture
-
-Follow Clean Architecture.
-
-Backend
+### Backend (`adventus-be/`)
 
 ```
 src/
-
-modules/
-ticket/
-agent/
-comment/
-
-controllers/
-
-services/
-
-repositories/
-
-dto/
-
-entities/
-
-validators/
-
-middlewares/
-
-filters/
-
-interceptors/
-
-common/
-
-config/
-
+├── app.ts                    # Express app setup
+├── server.ts                 # HTTP server + startup
+├── config/                   # Zod-validated env config
+├── db/prisma.ts              # Prisma singleton
+├── middlewares/
+│   ├── security.ts           # Helmet, CORS, rate limit, sanitizer
+│   ├── validation.ts         # Joi body validation
+│   ├── validateQuery.ts      # Joi query validation
+│   └── errorHandler.ts       # Global error handler
+├── modules/
+│   ├── ticket/               # Ticket CRUD + status + assignment
+│   ├── agent/                # Agent list
+│   └── comment/              # Comment creation
+├── routes/index.ts           # Route aggregator
+└── utils/                    # Logger, error utils
 prisma/
+├── schema.prisma             # Database models
+├── seed.ts                   # Agent seed data
+└── migrations/               # SQL migrations
 ```
 
-Frontend
+### Frontend (`adventus-fe/`)
 
 ```
-app/
-
-components/
-
-features/
-
-hooks/
-
-lib/
-
-services/
-
-types/
-
-schemas/
-
-utils/
-
-constants/
+src/
+├── components/
+│   ├── ui/                   # Badge, Button, Input, Select, etc.
+│   └── domains/              # TicketCard, TicketForm, CommentList, etc.
+├── composables/              # useTicket, useAgent, useComment, useApi
+├── constants/enums.ts        # Priority, Category, Status + labels/colors
+├── layouts/MainLayout.vue    # Navigation + Toaster
+├── schemas/                  # Zod validation schemas
+├── services/                 # API service functions
+├── stores/                   # Pinia stores (ticket, agent)
+├── types/                    # TypeScript interfaces
+├── views/                    # TicketList, TicketCreate, TicketDetail
+└── router/index.ts           # Route definitions
 ```
 
-Never place business logic inside controllers or React components.
+## Setup
 
----
+### Prerequisites
 
-# Database Design
+- Node.js >= 24
+- Docker (for PostgreSQL)
+- npm
 
-Create three main tables.
+### 1. Start Database
 
-## Ticket
+```bash
+cd adventus-be
+docker compose up db -d
+```
 
-- id (UUID)
-- title
-- description
-- priority
-- category
-- requesterName
-- status
-- assignedAgentId (nullable)
-- createdAt
-- updatedAt
+### 2. Backend
 
----
+```bash
+cd adventus-be
+npm install
+npx prisma migrate dev
+npx prisma db seed
+npm run dev                   # http://localhost:4000
+```
 
-## Agent
+### 3. Frontend
 
-- id
-- name
+```bash
+cd adventus-fe
+npm install
+npm run dev                   # http://localhost:5173
+```
 
-Seed four agents.
+## Environment Variables
+
+### Backend (`adventus-be/.env`)
+
+| Variable       | Default                                             | Description         |
+| -------------- | --------------------------------------------------- | ------------------- |
+| `APP_ENV`      | `development`                                       | Environment name    |
+| `PORT`         | `4000`                                              | Server port         |
+| `DATABASE_URL` | `postgresql://postgres:postgres@localhost:5432/app` | PostgreSQL URL      |
+| `FRONT_URL`    | `http://localhost:5173`                             | CORS allowed origin |
+| `LOG_LEVEL`    | `info`                                              | Pino log level      |
+
+### Frontend (`adventus-fe/.env`)
+
+| Variable            | Default                     | Description  |
+| ------------------- | --------------------------- | ------------ |
+| `VITE_API_BASE_URL` | `http://localhost:4000/api` | API base URL |
+
+## API Endpoints
+
+| Method | Endpoint                    | Description               |
+| ------ | --------------------------- | ------------------------- |
+| GET    | `/api/health`               | Health check              |
+| POST   | `/api/tickets`              | Create a ticket           |
+| GET    | `/api/tickets`              | List tickets (filterable) |
+| GET    | `/api/tickets/:id`          | Get ticket detail         |
+| PATCH  | `/api/tickets/:id/status`   | Update ticket status      |
+| PATCH  | `/api/tickets/:id/assign`   | Assign/unassign agent     |
+| POST   | `/api/tickets/:id/comments` | Add comment to ticket     |
+| GET    | `/api/agents`               | List all agents           |
+
+### Query Filters (GET /api/tickets)
+
+| Param      | Values                              |
+| ---------- | ----------------------------------- |
+| `status`   | `OPEN`, `IN_PROGRESS`, `RESOLVED`   |
+| `priority` | `LOW`, `MEDIUM`, `HIGH`, `CRITICAL` |
+
+Filters use AND logic. Results are ordered newest first.
+
+### Error Response Format
+
+```json
+{
+  "success": false,
+  "message": "Validation failed",
+  "errors": ["Title is required", "Priority is required"]
+}
+```
+
+## Testing
+
+### Backend
+
+```bash
+cd adventus-be
+npm test
+```
+
+18 integration tests covering tickets, agents, and comments.
+
+### Frontend
+
+```bash
+cd adventus-fe
+npm test
+```
+
+5 component tests for the TicketForm component.
+
+## Seeded Data
+
+The database is seeded with 4 support agents:
 
 - Alice
 - Bob
 - Charlie
 - Diana
 
-No authentication.
-
----
-
-## Comment
-
-- id
-- ticketId
-- author
-- message
-- createdAt
-
----
-
-# Enumerations
-
-Priority
-
-- LOW
-- MEDIUM
-- HIGH
-- CRITICAL
-
-Category
-
-- IT
-- HR
-- FACILITIES
-
-Status
-
-- OPEN
-- IN_PROGRESS
-- RESOLVED
-
-Use enums.
-
-Do not use free-form strings.
-
----
-
-# Required Features
-
-## 1. Create Ticket
-
-Fields
-
-Required
-
-- title
-- description
-- priority
-- category
-- requesterName
-
-Automatically
-
-status = OPEN
-
-createdAt = now()
-
-Validation
-
-title
-
-1–150 chars
-
-description
-
-1–5000 chars
-
-requesterName
-
-1–100 chars
-
----
-
-## 2. View Ticket List
-
-Display
-
-- title
-- requester
-- priority
-- category
-- status
-- assigned agent
-- created date
-
-Filtering
-
-Status
-
-Priority
-
-Filters combine using AND logic.
-
-Sort
-
-Newest first.
-
----
-
-## 3. Ticket Detail
-
-Display
-
-Everything
-
-Allow
-
-- update status
-- assign agent
-- add comments
-
-Persist immediately.
-
----
-
-## 4. Assignment
-
-Agents come from seeded data.
-
-Assignment is optional.
-
----
-
-## 5. Comments
-
-Display chronological order.
-
-Newest at bottom.
-
-Each comment contains
-
-- author
-- timestamp
-- message
-
-Comments cannot be edited.
-
-Comments cannot be deleted.
-
----
-
-# Validation
-
-Client validation
-
-Zod
-
-Server validation
-
-Nest ValidationPipe
-
-Never trust frontend validation.
-
----
-
-# Error Handling
-
-Use global exception filter.
-
-Consistent JSON response
-
-```
-{
-  success:false,
-  message:"",
-  errors:[]
-}
-```
-
----
-
-# Logging
-
-Implement application logging.
-
-Log
-
-- ticket creation
-- status updates
-- assignment
-- comments
-
----
-
-# Security
-
-These were NOT explicitly requested by the assignment but MUST be implemented and clearly commented as
-
-[SEC-ADDED]
-
-Implement
-
-- Helmet
-- Rate Limiting
-- Input Sanitization
-- DTO validation
-- SQL Injection protection (Prisma)
-- XSS prevention
-- Environment validation
-- CORS configuration
-
-No authentication.
-
----
-
-# API Endpoints
-
-GET /tickets
-
-GET /tickets/:id
-
-POST /tickets
-
-PATCH /tickets/:id/status
-
-PATCH /tickets/:id/assign
-
-POST /tickets/:id/comments
-
-GET /agents
-
----
-
-# API Standards
-
-HTTP codes
-
-200
-
-201
-
-400
-
-404
-
-422
-
-500
-
-No custom status codes.
-
----
-
-# UI
-
-Minimal.
-
-Professional.
-
-No unnecessary animations.
-
-Use cards and tables.
-
-Responsive.
-
-Loading states.
-
-Empty states.
-
-Error states.
-
----
-
-# Form Validation
-
-Friendly validation messages.
-
-Disable submit while submitting.
-
-Show backend errors.
-
----
-
-# State Management
-
-TanStack Query
-
-Server state only.
-
-Avoid unnecessary local state.
-
----
-
-# Code Quality
-
-Strict TypeScript.
-
-No any.
-
-Reusable components.
-
-Small functions.
-
-Dependency Injection.
-
-No duplicated logic.
-
-No magic strings.
-
-No inline business logic.
-
----
-
-# Performance
-
-Memoize expensive computations.
-
-Database indexes where appropriate.
-
-Pagination is NOT required.
-
----
-
-# Testing
-
-Generate
-
-Unit tests
-
-Integration tests
-
-Backend
-
-Frontend component tests where practical.
-
----
-
-# Documentation
-
-Generate
-
-README containing
-
-- architecture
-- folder structure
-- setup
-- environment variables
-- run instructions
-- migration commands
-- seed commands
-- assumptions
-- future improvements
-
----
-
-# Git
-
-Produce logical commit plan.
-
-Example
-
-```
-feat(database)
-
-feat(ticket-api)
-
-feat(ticket-ui)
-
-feat(assign-agents)
-
-feat(comments)
-
-test(api)
-
-docs(readme)
-```
-
----
-
-# Traceability Matrix
-
-Before generating code, extract every requirement from the assignment.
-
-Assign IDs
-
-REQ-001
-
-REQ-002
-
-REQ-003
-
-...
-
-Every major class, service, endpoint, component and schema must include comments referencing the relevant requirement IDs.
-
-Example
-
-```ts
-// REQ-004
-createTicket() {}
-```
-
----
-
-# Compliance Rules
-
-Do NOT invent business features.
-
-Do NOT implement authentication.
-
-Do NOT implement notifications.
-
-Do NOT implement email.
-
-Do NOT implement dashboards.
-
-Do NOT implement analytics.
-
-Do NOT implement file uploads.
-
-Do NOT implement search.
-
-Do NOT implement pagination.
-
-Do NOT implement delete functionality.
-
-Do NOT implement edit comments.
-
-Only implement features described by the assignment plus the engineering/security improvements explicitly listed in this specification.
-
----
-
-# Output Order
-
-Generate in this order:
-
-1. Requirement Traceability Matrix
-
-2. High-Level Architecture
-
-3. Database Schema
-
-4. Prisma Schema
-
-5. Backend Folder Structure
-
-6. Frontend Folder Structure
-
-7. API Design
-
-8. Backend Implementation
-
-9. Frontend Implementation
-
-10. Tests
-
-11. README
-
-12. Final Compliance Report
-
-Do not skip any section.
-
-The final output should represent production-ready code that could reasonably be deployed after QA with minimal modifications.
+## Assumptions
+
+- No authentication/authorization (internal tool)
+- No pagination (MVP scope)
+- No ticket editing or deletion
+- No comment editing or deletion
+- No file uploads or email notifications
+- No real-time updates (refresh to see changes)
+- Agents are pre-seeded, not created via UI
+
+## Future Improvements
+
+- Authentication and role-based access
+- Pagination and full-text search
+- Real-time updates via Socket.IO
+- Email notifications on status changes
+- File attachments
+- Ticket editing and deletion
+- SLA tracking and analytics dashboard

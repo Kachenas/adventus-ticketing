@@ -1,195 +1,165 @@
-# Adventus - Internal Ticketing System MVP
+# How to Run — Adventus Ticketing System
 
-A production-quality internal ticketing system built with Express 5 (backend) and Vue 3 (frontend).
+## Prerequisites
 
-## Architecture
+| Software           | Required Version | How to Install                                                                        |
+| ------------------ | ---------------- | ------------------------------------------------------------------------------------- |
+| **Node.js**        | >= 24            | [nodejs.org](https://nodejs.org) or `nvm install 24`                                  |
+| **npm**            | Comes with Node  | Included with Node.js                                                                 |
+| **Docker Desktop** | Latest           | [docker.com/products/docker-desktop](https://www.docker.com/products/docker-desktop/) |
 
-```
-┌─────────────┐     HTTP/JSON     ┌──────────────────────────────────────────┐
-│   Vue 3 +   │ ◄──────────────►  │  Express 5                               │
-│   Vite      │                   │                                          │
-│             │                   │  Routes ─► Controllers ─► Services       │
-│  Components │                   │    │                          │           │
-│  Composables│                   │  Middleware                 Prisma ORM   │
-│  Stores     │                   │  (Helmet, CORS,              │           │
-│  Services   │                   │   Rate Limit,              PostgreSQL    │
-│             │                   │   Validation)                            │
-└─────────────┘                   └──────────────────────────────────────────┘
-```
+> **No third-party accounts are needed.** PostgreSQL and Redis both run locally inside Docker containers.
 
-## Folder Structure
+---
 
-### Backend (`adventus-be/`)
+## 1. Start Docker Desktop
 
-```
-src/
-├── app.ts                    # Express app setup
-├── server.ts                 # HTTP server + startup
-├── config/                   # Zod-validated env config
-├── db/prisma.ts              # Prisma singleton
-├── middlewares/
-│   ├── security.ts           # Helmet, CORS, rate limit, sanitizer
-│   ├── validation.ts         # Joi body validation
-│   ├── validateQuery.ts      # Joi query validation
-│   └── errorHandler.ts       # Global error handler
-├── modules/
-│   ├── ticket/               # Ticket CRUD + status + assignment
-│   ├── agent/                # Agent list
-│   └── comment/              # Comment creation
-├── routes/index.ts           # Route aggregator
-└── utils/                    # Logger, error utils
-prisma/
-├── schema.prisma             # Database models
-├── seed.ts                   # Agent seed data
-└── migrations/               # SQL migrations
-```
+Make sure Docker Desktop is running before proceeding with the steps below.
 
-### Frontend (`adventus-fe/`)
+---
 
-```
-src/
-├── components/
-│   ├── ui/                   # Badge, Button, Input, Select, etc.
-│   └── domains/              # TicketCard, TicketForm, CommentList, etc.
-├── composables/              # useTicket, useAgent, useComment, useApi
-├── constants/enums.ts        # Priority, Category, Status + labels/colors
-├── layouts/MainLayout.vue    # Navigation + Toaster
-├── schemas/                  # Zod validation schemas
-├── services/                 # API service functions
-├── stores/                   # Pinia stores (ticket, agent)
-├── types/                    # TypeScript interfaces
-├── views/                    # TicketList, TicketCreate, TicketDetail
-└── router/index.ts           # Route definitions
-```
+## 2. Backend Setup
 
-## Setup
-
-### Prerequisites
-
-- Node.js >= 24
-- Docker (for PostgreSQL)
-- npm
-
-### 1. Start Database
+Open a terminal and run:
 
 ```bash
 cd adventus-be
-docker compose up db -d
-```
 
-### 2. Backend
+# Copy the example env file
+cp .env.example .env
 
-```bash
-cd adventus-be
+# Start PostgreSQL and Redis containers
+docker compose up db redis -d
+
+# Install dependencies
 npm install
+
+# Run database migrations
 npx prisma migrate dev
+
+# Generate Prisma client
+npx prisma generate
+
+# Seed the database with sample agents
 npx prisma db seed
-npm run dev                   # http://localhost:4000
+
+# Start the backend dev server
+npm run dev
 ```
 
-### 3. Frontend
+The backend runs at **http://localhost:4000**.
+
+Verify it's working:
+
+```
+GET http://localhost:4000/api/health
+# Expected response: { "status": "ok" }
+```
+
+---
+
+## 3. Frontend Setup
+
+Open a **second terminal** and run:
 
 ```bash
 cd adventus-fe
+
+# Install dependencies
 npm install
-npm run dev                   # http://localhost:5173
+
+# Start the frontend dev server
+npm run dev
 ```
+
+The frontend runs at **http://localhost:5173**. Open that URL in your browser.
+
+---
+
+## Stopping the App
+
+```bash
+# Stop the backend dev server
+# Press Ctrl+C in the backend terminal
+
+# Stop the frontend dev server
+# Press Ctrl+C in the frontend terminal
+
+# Stop Docker containers
+cd adventus-be
+docker compose down
+```
+
+---
+
+## Useful Commands
+
+| Task                     | Command                                           |
+| ------------------------ | ------------------------------------------------- |
+| Start Docker containers  | `cd adventus-be && docker compose up db redis -d` |
+| Stop Docker containers   | `cd adventus-be && docker compose down`           |
+| View database visually   | `cd adventus-be && npx prisma studio`             |
+| Run backend tests        | `cd adventus-be && npm test`                      |
+| Run frontend tests       | `cd adventus-fe && npm test`                      |
+| Production build (FE)    | `cd adventus-fe && npm run build`                 |
+| Preview production build | `cd adventus-fe && npm run preview`               |
+
+---
 
 ## Environment Variables
 
 ### Backend (`adventus-be/.env`)
 
-| Variable       | Default                                              | Description        |
-|----------------|------------------------------------------------------|--------------------|
-| `APP_ENV`      | `development`                                        | Environment name   |
-| `PORT`         | `4000`                                               | Server port        |
-| `DATABASE_URL` | `postgresql://postgres:postgres@localhost:5432/app`   | PostgreSQL URL     |
-| `FRONT_URL`    | `http://localhost:5173`                               | CORS allowed origin|
-| `LOG_LEVEL`    | `info`                                               | Pino log level     |
+| Variable       | Default                                             | Description                  |
+| -------------- | --------------------------------------------------- | ---------------------------- |
+| `APP_ENV`      | `development`                                       | Environment profile          |
+| `PORT`         | `4000`                                              | Express server port          |
+| `FRONT_URL`    | `http://localhost:5173`                             | CORS allowed frontend origin |
+| `DATABASE_URL` | `postgresql://postgres:postgres@localhost:5432/app` | PostgreSQL connection string |
+| `LOG_LEVEL`    | `info`                                              | Pino log level               |
 
 ### Frontend (`adventus-fe/.env`)
 
-| Variable             | Default                        | Description    |
-|----------------------|--------------------------------|----------------|
-| `VITE_API_BASE_URL`  | `http://localhost:4000/api`    | API base URL   |
+| Variable            | Default                     | Description     |
+| ------------------- | --------------------------- | --------------- |
+| `VITE_API_BASE_URL` | `http://localhost:4000/api` | Backend API URL |
 
-## API Endpoints
-
-| Method | Endpoint                      | Description                   |
-|--------|-------------------------------|-------------------------------|
-| GET    | `/api/health`                 | Health check                  |
-| POST   | `/api/tickets`                | Create a ticket               |
-| GET    | `/api/tickets`                | List tickets (filterable)     |
-| GET    | `/api/tickets/:id`            | Get ticket detail             |
-| PATCH  | `/api/tickets/:id/status`     | Update ticket status          |
-| PATCH  | `/api/tickets/:id/assign`     | Assign/unassign agent         |
-| POST   | `/api/tickets/:id/comments`   | Add comment to ticket         |
-| GET    | `/api/agents`                 | List all agents               |
-
-### Query Filters (GET /api/tickets)
-
-| Param      | Values                         |
-|------------|--------------------------------|
-| `status`   | `OPEN`, `IN_PROGRESS`, `RESOLVED` |
-| `priority` | `LOW`, `MEDIUM`, `HIGH`, `CRITICAL` |
-
-Filters use AND logic. Results are ordered newest first.
-
-### Error Response Format
-
-```json
-{
-  "success": false,
-  "message": "Validation failed",
-  "errors": ["Title is required", "Priority is required"]
-}
-```
-
-## Testing
-
-### Backend
-
-```bash
-cd adventus-be
-npm test
-```
-
-18 integration tests covering tickets, agents, and comments.
-
-### Frontend
-
-```bash
-cd adventus-fe
-npm test
-```
-
-5 component tests for the TicketForm component.
+---
 
 ## Seeded Data
 
-The database is seeded with 4 support agents:
+The database seed creates four support agents:
 
-- Alice
-- Bob
-- Charlie
-- Diana
+1. Alice
+2. Bob
+3. Charlie
+4. Diana
 
-## Assumptions
+These agents can be assigned to tickets through the UI.
 
-- No authentication/authorization (internal tool)
-- No pagination (MVP scope)
-- No ticket editing or deletion
-- No comment editing or deletion
-- No file uploads or email notifications
-- No real-time updates (refresh to see changes)
-- Agents are pre-seeded, not created via UI
+---
 
-## Future Improvements
+## Troubleshooting
 
-- Authentication and role-based access
-- Pagination and full-text search
-- Real-time updates via Socket.IO
-- Email notifications on status changes
-- File attachments
-- Ticket editing and deletion
-- SLA tracking and analytics dashboard
+### Docker containers won't start
+
+- Ensure Docker Desktop is running.
+- Check if ports 5432 (PostgreSQL) or 6379 (Redis) are already in use:
+  ```bash
+  lsof -i :5432
+  lsof -i :6379
+  ```
+
+### Database migration fails
+
+- Confirm the `db` container is healthy:
+  ```bash
+  docker compose ps
+  ```
+- Wait a few seconds after starting containers before running migrations.
+
+### Frontend can't connect to backend
+
+- Verify the backend is running on port 4000.
+- Check that `adventus-fe/.env` has `VITE_API_BASE_URL=http://localhost:4000/api`.
+- Ensure the backend's `FRONT_URL` in `.env` matches the frontend URL (`http://localhost:5173`).
